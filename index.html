@@ -281,6 +281,12 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 .reward-wrap .ball-inside{background:#1c1d1e}
 .reward-wrap .ball-balance{top:9px;font-size:18px;color:#f8d684}
 .ball-balance small{margin:0 0 0 1px;font-size:10px}
+.ball-preview-gain{color:#ffe28c;animation:preview-gain-pop .34s ease-out both}
+@keyframes preview-gain-pop{
+  0%{opacity:0;transform:translateY(3px) scale(.82)}
+  55%{opacity:1;transform:translateY(-2px) scale(1.16)}
+  100%{opacity:1;transform:none}
+}
 .reward-wrap[data-icon="gift"] .ball-gift{background:var(--fig-watch-gift) center / 100% 100% no-repeat;
   top:28px;width:39px;height:39px;mask-image:radial-gradient(ellipse 70% 80% at 50% 54%,#000 63%,#0000 100%)}
 .reward-wrap .bubble{width:min(266px,calc(100vw - 84px));min-height:47px;padding:7px 79px 7px 15px;
@@ -411,7 +417,7 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
           </div>
           <button class="ball" id="ball" aria-label="查看观看奖励进度">
             <span class="ball-inside">
-              <strong class="ball-balance"><span id="ball-value">0</span><small id="ball-gain" aria-label="本条已到账" hidden></small></strong>
+              <strong class="ball-balance"><span id="ball-value">0</span><small class="ball-preview-gain" id="ball-preview-gain" aria-hidden="true" hidden></small><small id="ball-gain" aria-label="本条已到账" hidden></small></strong>
               <span class="ball-gift" aria-hidden="true"><span class="gift-box"></span><span class="gift-lid"><span class="gift-bow"></span></span></span>
             </span>
             <span class="ball-note" id="ball-note" hidden>待领奖</span>
@@ -589,6 +595,7 @@ let bubbleExitTimer = 0;
 let bubbleKind = "";
 let settlementTimer = 0;
 let playbackCue = "";
+let previewGainTimer = 0;
 let soundContext;
 let soundOn = true;
 const soundBuffers = {};
@@ -914,15 +921,34 @@ function makeFlights(count, kind) {
   }).join("");
 }
 
+function hidePreviewGain() {
+  clearTimeout(previewGainTimer);
+  byId("ball-preview-gain").hidden = true;
+}
+
 function clearPreview() {
   playbackCue = "";
+  hidePreviewGain();
   byId("preview-flight").replaceChildren();
 }
 
 function showWatchCue() {
-  const cue = Math.min(4, Math.floor(watchedSeconds / (watchSeconds / 5)));
-  if (!cue || cue === playbackCue || !amountForNext() || rewardHidden()) return;
+  const waveCount = 4;
+  const interval = watchSeconds / (waveCount + 1);
+  const cue = Math.min(waveCount, Math.floor(watchedSeconds / interval));
+  const reward = amountForNext();
+  if (cue < 1 || cue === playbackCue || !reward || rewardHidden()) return;
   playbackCue = cue;
+  const waveAmount = Math.floor(cue * reward / waveCount) - Math.floor((cue - 1) * reward / waveCount);
+  const preview = byId("ball-preview-gain");
+  hidePreviewGain();
+  if (waveAmount) {
+    if (bubbleKind === "first") byId("ball").parentElement.removeAttribute("data-first");
+    preview.textContent = "+" + waveAmount;
+    void preview.offsetWidth;
+    preview.hidden = false;
+    previewGainTimer = setTimeout(hidePreviewGain, Math.min(930, interval * 850 / speed));
+  }
   byId("preview-flight").innerHTML = makeFlights(cue % 2 ? 4 : 5, "preview");
   if (cue === 2) playRewardSound("preview");
 }
@@ -995,6 +1021,7 @@ function grantVideoReward() {
   };
   if (byId("demo-response").value === "settlement") {
     pendingSettlement = request;
+    clearPreview();
     if (!rewardHidden()) showBubble("confirming", "奖励确认中", "确认后更新今日进度", 1600);
     setTimeout(() => {
       commit();
@@ -1004,7 +1031,7 @@ function grantVideoReward() {
 }
 
 function frame(now) {
-  const elapsed = Math.min((now - lastFrame) / 1000, .25);
+  const elapsed = Math.max(0, Math.min((now - lastFrame) / 1000, .25));
   lastFrame = now;
   if (page === "video" && playing && !document.hidden && byId("draw-page").hidden) {
     const delta = elapsed * speed;
