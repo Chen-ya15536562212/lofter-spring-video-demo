@@ -235,6 +235,19 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 @keyframes reward-hit{34%{transform:scale(1.2);box-shadow:0 0 22px 6px #ffd477c0}58%{transform:scale(.97)}100%{transform:none}}
 @keyframes settlement-flash{0%{opacity:0}28%{opacity:1}100%{opacity:0}}
 @keyframes balance-flip{0%{opacity:.6;transform:rotateX(70deg) translateY(3px)}72%{transform:rotateX(-10deg) scale(1.08)}100%{transform:none}}
+.ball-balance{display:flex;align-items:baseline;justify-content:center;gap:2px}
+.ball-balance small{color:#ffc783;font-size:9px;font-weight:650}
+.side-entry[data-icon="packet"] .gift-box,.reward-wrap[data-icon="packet"] .gift-box{
+  inset:3px 5px 0;border-radius:4px 4px 6px 6px;background:linear-gradient(155deg,#f06961,#a91f39);border-color:#ffb487}
+.side-entry[data-icon="packet"] .gift-lid,.reward-wrap[data-icon="packet"] .gift-lid{
+  inset:3px 5px auto;height:10px;border-radius:3px 3px 8px 8px;background:linear-gradient(#fa8465,#d83a49)}
+.side-entry[data-icon="packet"] .gift-bow,.reward-wrap[data-icon="packet"] .gift-bow{display:none}
+.reward-wrap[data-icon="packet"][data-settling] .gift-lid{animation:packet-open .65s ease both}
+.draw-page[data-kind="cash"] .draw-title{font-size:clamp(25px,7.8vw,31px)}
+.draw-page[data-plan="risk"] .draw-box{width:123px;height:68px;border-radius:12px;background:linear-gradient(155deg,#f96b55,#9b1d38)}
+.draw-page[data-plan="risk"] .draw-lid{width:123px;bottom:67px;border-radius:8px 8px 20px 20px;background:#f7795d}
+.draw-page[data-plan="risk"] [data-win] .draw-lid{transform:translate(-61%,-13px) rotate(-9deg)}
+@keyframes packet-open{35%{transform:translateY(-7px) rotate(-8deg);filter:brightness(1.35)}72%{transform:translateY(-4px)}}
 </style>
 </head>
 <body>
@@ -259,7 +272,7 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
   <section class="intro" aria-labelledby="title">
     <div class="edition">LOFTER 新春视频活动</div>
     <h1 id="title">新春视频<span>不停更</span></h1>
-    <p>每条看满 <span id="hero-watch-seconds">10</span> 秒自动发放乐乎米。首次参与当天完成今日任务，必得乐乎米现金兑换券。</p>
+    <p>每条有效观看满 <span id="hero-watch-seconds">10</span> 秒，乐乎米自动到账。今日达标 10 条后，点球领取日任务奖励。</p>
     <div class="stage-list" aria-label="活动排期">
       <div class="stage-row" data-stage="warm"><b>预热期</b><span>01.15 – 01.21</span></div>
       <div class="stage-row" data-stage="peak"><b>爆发期</b><span>01.22 – 02.10</span></div>
@@ -289,7 +302,7 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
       </aside>
       <button class="side-entry" id="side-entry" data-enter="0" aria-label="新春视频活动入口">
         <span class="ball-gift home-reward-art" aria-hidden="true"><span class="gift-box"></span><span class="gift-lid"><span class="gift-bow"></span></span></span>
-        <span id="edge-label">新春视频</span>
+        <span id="edge-label">新春视频好礼</span>
       </button>
       <button class="hide-ball" id="hide-entry" aria-label="隐藏活动入口" hidden><svg class="symbol" aria-hidden="true"><use href="#i-close"/></svg></button>
       <div class="home-bottom" aria-label="首页导航">
@@ -310,16 +323,15 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
         <div class="settlement-flash" id="settlement-flash" aria-hidden="true" hidden></div>
         <div class="reward-wrap">
           <div class="bubble" id="bubble" hidden><div role="status"><strong id="bubble-title"></strong><span id="bubble-text"></span></div>
-            <button class="bubble-draw" id="draw-entry" hidden>查看抽奖</button>
           </div>
           <button class="ball" id="ball" aria-label="查看观看奖励进度">
             <span class="ball-inside">
-              <strong id="ball-value">0</strong>
+              <strong class="ball-balance"><span id="ball-value">0</span><small id="ball-estimate" aria-label="本条预计奖励" hidden></small></strong>
               <span class="ball-gift" aria-hidden="true"><span class="gift-box"></span><span class="gift-lid"><span class="gift-bow"></span></span></span>
               <span class="ball-seconds" id="ball-seconds" aria-hidden="true" hidden><span id="ball-time"></span><small id="ball-time-unit">秒</small></span>
               <span class="ball-count" id="ball-count" aria-hidden="true">0/10 条</span>
             </span>
-            <span class="ball-note" id="ball-note" hidden>待抽奖</span>
+            <span class="ball-note" id="ball-note" hidden>待领奖</span>
           </button>
           <span id="preview-flight" class="reward-flight" aria-hidden="true"></span>
           <span id="settlement-flight" class="reward-flight" aria-hidden="true"></span>
@@ -328,20 +340,13 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
         <button class="hide-ball" id="hide-ball" aria-label="收起奖励浮球" hidden><svg class="symbol" aria-hidden="true"><use href="#i-close"/></svg></button>
         </div>
       </div>
-      <aside class="notice-card" id="notice-card" data-slot="center" aria-label="活动提示" hidden>
-        <span class="notice-mark" id="notice-mark" aria-hidden="true"></span>
-        <div><div role="status"><strong id="notice-title"></strong><p id="notice-text"></p></div>
-          <button class="notice-link" id="notice-link"></button>
-        </div>
-        <button class="notice-close" id="notice-close" aria-label="关闭活动提示"><svg class="symbol" aria-hidden="true"><use href="#i-close"/></svg></button>
-      </aside>
       <section class="draw-page" id="draw-page" role="dialog" aria-modal="true" aria-labelledby="draw-title" hidden>
         <div class="draw-content">
-          <h2 class="draw-title" id="draw-title" tabindex="-1">新春开盒</h2>
+          <h2 class="draw-title" id="draw-title" tabindex="-1">新春乐乎米已到账</h2>
           <p class="draw-kicker" id="draw-kicker"></p>
           <div class="draw-body" id="draw-body" aria-live="polite"></div>
-          <button class="draw-primary" id="draw-main">继续观看</button>
-          <button class="draw-close" id="draw-close" aria-label="关闭开奖页"><svg class="symbol" aria-hidden="true"><use href="#i-close"/></svg></button>
+          <button class="draw-primary" id="draw-main">我已知晓</button>
+          <button class="draw-close" id="draw-close" aria-label="关闭"><svg class="symbol" aria-hidden="true"><use href="#i-close"/></svg></button>
         </div>
       </section>
       <div class="side-actions">
@@ -378,36 +383,27 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
       <option value="sixth">首日 · 第 6 条仅倒计时</option>
       <option value="tail">首日 · 第 10 条尾条</option>
       <option value="second">次日 · 已累计 1 天</option>
-      <option value="third">爆发期 · 已累计 2 天</option>
+      <option value="seven">首日 · 已达标 7 条</option>
       <option value="peak">爆发期 · 首次进入</option>
       <option value="late">收尾期 · 新参与用户</option>
-      <option value="finale">收尾期 · 现金权益样例</option>
-      <option value="privilege">收尾期 · 获发 100% 提现特权</option>
+      <option value="expiry">活动已结束</option>
     </select></div>
     <div class="setting-pair">
-      <div class="field"><label for="watch-target">单条达标时长</label><select id="watch-target"><option value="10">10 秒</option><option value="8">8 秒</option></select></div>
+      <div class="field"><label for="audience">触达方案</label><select id="audience"><option value="regular">Plan A · 中意向</option><option value="risk">Plan B · 低意向</option><option value="none">常规视频路径</option></select></div>
+      <div class="field"><label for="cash-eligible">现金兑换活动资格</label><select id="cash-eligible"><option value="no">未取得资格</option><option value="yes">有资格（演示）</option></select></div>
     </div>
-    <div class="setting-pair">
-      <div class="field"><label for="audience">触达人群</label><select id="audience"><option value="regular">普通用户</option><option value="risk">低活召回</option></select></div>
-      <div class="field"><label for="ball-variant">A/B 浮球样式</label><select id="ball-variant"><option value="A">A · 展开后可关闭</option><option value="B">B · 浮球旁可关闭</option></select></div>
-    </div>
-    <div class="field"><label for="pool">演示抽奖结果</label><select id="pool">
-      <option value="random">随机 · 按当前奖池</option>
-      <option value="frame">指定 · 新春限定头像框</option>
-      <option value="bike">指定 · 小黄车折扣券</option>
-      <option value="rice">指定 · 乐乎米</option>
-      <option value="coupon">指定 · 乐乎米附现金兑换权益（收尾样例）</option>
-    </select></div>
+    <div class="field"><label for="demo-response">服务端响应演示</label><select id="demo-response"><option value="normal">正常响应</option><option value="settlement">单条奖励确认中</option><option value="claim">领取首次失败</option></select></div>
+    <p>本页模拟服务端结算、奖励发放和兑换状态。</p>
     <div class="quick"><button id="speed" aria-pressed="false">计时 1×</button><button id="day-next">模拟下一天</button></div>
     <div class="quick"><button id="motion-preview">播放 10 秒动效</button><button id="sound" aria-pressed="true">音效开</button></div>
     <div class="quick"><button id="reopen">模拟关闭后重开 LOFTER</button></div>
     <dl class="metrics">
       <div><dt>模拟日期</dt><dd id="metric-date"></dd></div>
       <div><dt>今日乐乎米</dt><dd id="metric-coins"></dd></div>
-      <div><dt>抽奖乐乎米</dt><dd id="metric-draw-coins"></dd></div>
+      <div><dt>日任务奖励</dt><dd id="metric-draw-coins"></dd></div>
       <div><dt>累计观看</dt><dd id="metric-days"></dd></div>
-      <div><dt>通关抽奖</dt><dd id="metric-prize"></dd></div>
-      <div><dt>收尾关</dt><dd id="metric-finale"></dd></div>
+      <div><dt>今日领奖</dt><dd id="metric-prize"></dd></div>
+      <div><dt>现金权益</dt><dd id="metric-finale"></dd></div>
     </dl>
     <div class="budget-note"><b>乐乎米积分 · 观看预算</b><span id="budget-detail"></span></div>
   </aside>
@@ -418,42 +414,24 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 // 接入时由活动接口下发同结构配置。右侧选项只切换本地演示样例。
 const incoming = window.LOFTER_ACTIVITY_CONFIG || {};
 const defaultRewards = [15,8,14,8,10,8,8,8,8,13];
-const stepCopy = [
-  ["本条满 {seconds} 秒可得 +{amount} 乐乎米", "已到账 +{amount} 乐乎米", "{cash}", "再刷 {left} 条领满"],
-  ["再停留 {seconds} 秒可得 +{amount}", "+{amount} 已入账", "第 {step} 条", "下一条还有奖励"],
-  ["本条达标 +{amount}，再刷 1 条继续攒", "+{amount} 已入账 · 已完成第 {step} 条", "还差 {left} 条完成"],
-  ["本条满 {seconds} 秒可得 +{amount}", "+{amount} 已入账", "{cash}"],
-  ["再看 {seconds} 秒 +{amount}，还差 {after} 条可抽奖", "+{amount} 已入账", "", "第 {goal} 条抽新春好礼"],
-  ["本条满 {seconds} 秒可得 +{amount}", "+{amount} 已入账", "", "可以继续下刷"],
-  ["本条达标 +{amount} 乐乎米", "+{amount} 已入账"],
-  ["本条满 {seconds} 秒可得 +{amount}", "+{amount} 已入账"],
-  ["本条达标 +{amount}，下一条可抽奖", "+{amount} 已入账 · 下一条可抽奖"],
-  ["本条达标 +{amount} · 解锁新春抽奖", "+{amount} 已到账 · 抽奖开启", "今日收官奖励", "{cash}"]
-];
 const campaign = {
   headline: {
-    regular:{title:"看视频抽新春好礼", subtitle:"每条满 {seconds} 秒，乐乎米自动到账", icon:"gift", ...incoming.headline?.regular},
-    risk:{title:"天降福利，首日刷满必得现金兑换券", subtitle:"本条满 {seconds} 秒 +{amount} · 今日已领 {points}/{cap}", icon:"cash", ...incoming.headline?.risk}
+    regular:{home:"新春视频好礼", title:"新春好礼等你开", subtitle:"看视频攒乐乎米", icon:"gift", ...incoming.headline?.regular},
+    risk:{home:"看视频得乐乎米", title:"刷视频领新春福利", subtitle:"首日100%提现", ordinary:"每条有效观看满 10 秒攒乐乎米", icon:"packet", ...incoming.headline?.risk}
   },
-  receipt:{title:"新春好礼已到账", usage:"乐乎米可用于活动积分兑换。",
-    tomorrow:"明天回到视频流，还可以继续攒乐乎米。", ...incoming.receipt},
-  message:{title:"新春观看奖励已到账", text:"{points} 乐乎米积分已自动到账 · {date}", ...incoming.message},
-  privilege:{title:"100% 提现特权已到账", subtitle:"符合规则的可兑余额可全额提现。权益已存入我的乐乎米。", icon:"🧧", ...incoming.privilege},
   channels:{banner:true, privateMessage:true, whitelist:["home","profile"], ...incoming.channels},
-  display:{eligibleAudiences:["regular","risk"], longDays:30, titleLimit:34, subtitleLimit:38, ...incoming.display},
-  steps:incoming.steps ?? {},
-  rules:{watchSeconds:10, dayCap:100, rewards:defaultRewards, enhancedSteps:[1,3,5], ...incoming.rules}
+  display:{eligibleAudiences:["regular","risk"],longDays:30,titleLimit:34,subtitleLimit:38,firstDuration:5000,progressDuration:5000,skipNotice:true,skipCooldown:12000,...incoming.display},
+  progress:{title:"{current} · 今日 {done}/{goal} 条",subtitle:"每条满 {seconds} 秒 · 还剩 {remaining} 条",...incoming.progress},
+  rules:{dayCap:100,rewards:defaultRewards,enhancedSteps:[1,3,5],...incoming.rules}
 };
-let watchSeconds = campaign.rules.watchSeconds === 8 ? 8 : 10;
-let audience = incoming.audience === "risk" ? "risk" : "regular";
-let ballVariant = incoming.ballVariant === "B" ? "B" : "A";
+const watchSeconds = 10;
+const ballVariant = incoming.ballVariant === "B" ? "B" : "A";
 const DAILY_COIN_CAP = Number.isInteger(campaign.rules.dayCap) && campaign.rules.dayCap > 0 ? campaign.rules.dayCap : 100;
 const DEMO_DRAW_COINS = 20;
 const REWARDS = Array.isArray(campaign.rules.rewards) && campaign.rules.rewards.length && campaign.rules.rewards.length <= 12 &&
   campaign.rules.rewards.every(amount => Number.isInteger(amount) && amount > 0) ? campaign.rules.rewards : defaultRewards;
 const DAILY_LIMIT = REWARDS.length;
 const SETTLEMENT_MS = 1030;
-const GOAL_DAYS = 3;
 const CLIP_DURATION = 16;
 const CAMPAIGN_DAYS = 31;
 const CAMPAIGN_PHASES = [
@@ -483,20 +461,14 @@ for (let day = 1; day < CAMPAIGN_DAYS; day++) {
     [art,title + " · 新春连载 " + (day + 1),author,tag,likes]));
 }
 const prizes = {
-  rice: {icon:"乐", name:"乐乎米"},
-  frame: {icon:"🌸", name:"新春限定头像框"},
-  coupon: {icon:"🧧", name:"乐乎米现金兑换券", detail:"凭券可使用符合条件的乐乎米兑换现金。"},
-  "no-prize": {icon:"🧧", name:"这次未抽中"},
-  bike: {icon:"🎟️", name:"小黄车折扣券"}
+  rice:{icon:"乐",name:"乐乎米"},
+  coupon:{icon:"¥",name:"现金兑换权益",detail:"可使用符合规则的乐乎米兑换现金。"}
 };
-const PRIVILEGE = {name:"100% 提现特权", detail:"可提现金额按符合规则的可兑换余额的 100% 计算。"};
-const CASH_RIGHT = {name:"乐乎米现金兑换权益", detail:"可使用符合条件的乐乎米按活动规则兑换现金。"};
-const DRAW_POOL = ["rice", "frame", "bike"];
 const byId = (id) => document.getElementById(id);
 const icon = (name) => '<svg class="symbol" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
 const emptyState = () => ({
-  day:0, seen:false, firstDay:null, watched:{}, earned:{}, prize:null, finale:null,
-  privilegeGranted:false, cashNotified:[], hiddenActivity:false, dailyDraws:{}, acknowledged:{}, messages:{}, bannerRead:[], messagesRead:[],
+  day:0, seen:false, firstDay:null, watched:{}, earned:{}, plan:incoming.audience || "regular", cashEligible:incoming.cashEligible === true,
+  hiddenActivity:false, dailyDraws:{}, acknowledged:{}, bannerRead:[], messagesRead:[],
   likes:{}, saved:{}, scenario:"first"
 });
 
@@ -514,6 +486,11 @@ function readState() {
 }
 
 let state = readState();
+let audience = state.plan;
+let pendingSettlement = null;
+let pendingClaim = null;
+let skipNoticeAt = -Infinity;
+let claimFailureUsed = false;
 let creditedClips = earnedClipSteps(state.watched);
 let speed = 1;
 let page = "home";
@@ -526,7 +503,6 @@ let accountView = "profile";
 let bubbleTimer = 0;
 let bubbleExitTimer = 0;
 let bubbleKind = "";
-let noticeTimer = 0;
 let settlementTimer = 0;
 let playbackCue = "";
 let soundContext;
@@ -548,10 +524,10 @@ const audienceEligible = () => Array.isArray(campaign.display.eligibleAudiences)
 const canHideActivity = () => CAMPAIGN_DAYS >= campaign.display.longDays || ballVariant === "B";
 const rewardHidden = () => !audienceEligible() || state.hiddenActivity || Boolean(state.acknowledged[state.day]);
 const firstWatchDay = () => state.day === (state.firstDay ?? state.day);
-const lotteryCoins = () => [state.prize, state.finale, ...Object.values(state.dailyDraws)]
+const taskCoins = () => Object.values(state.dailyDraws)
   .reduce((sum, record) => sum + (record?.opened ? record.coins || 0 : 0), 0);
 const watchBalance = () => Object.values(state.earned).reduce((sum, amount) => sum + amount, 0);
-const balance = () => watchBalance() + lotteryCoins();
+const balance = () => watchBalance() + taskCoins();
 const amountForNext = () => Math.max(0, Math.min(REWARDS[today().length] || 0, DAILY_COIN_CAP - todayCoins()));
 const totalDays = () => Object.values(state.watched).filter((entries) => entries.length > 0).length;
 const isActive = () => state.day < CAMPAIGN_DAYS;
@@ -559,59 +535,50 @@ const currentStage = () => {
   const phase = CAMPAIGN_PHASES.find(({until}) => state.day < until);
   return phase ? [phase.key, phase.title] : ["over","已结束"];
 };
-const inFinale = () => state.day >= CAMPAIGN_PHASES[1].until && isActive();
-const qualifiedForFinale = () => totalDays() >= GOAL_DAYS;
-const drawRecord = (context) => context === "daily" ? state.dailyDraws[state.day] : context === "finale" ? state.finale : state.prize;
-const waiting = (context = "month") => Boolean(drawRecord(context) && !drawRecord(context).opened &&
-  (context !== "finale" || inFinale()));
-const pendingDrawContext = () => drawRecord("daily") && !state.acknowledged[state.day] ? "daily" :
-  waiting("finale") ? "finale" : waiting() ? "month" : null;
-const hasPendingDraw = () => Boolean(pendingDrawContext());
-const newDrawRecord = () => ({token:crypto.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2), id:null, opened:false});
-const canFinishTask = () => totalDays() + Math.max(0, CAMPAIGN_DAYS - state.day - Number(today().length > 0)) >= GOAL_DAYS;
+const dailyReceipt = () => state.dailyDraws[state.day];
+const waiting = () => dailyComplete() && !dailyReceipt()?.opened && isActive();
+const hasUnseenReceipt = () => dailyReceipt()?.opened && !state.acknowledged[state.day];
+const claimStatus = () => pendingClaim?.day === state.day ? "领奖中" :
+  waiting() ? "待领奖" : hasUnseenReceipt() ? "查看结果" : "";
+const cashOfferEligible = () => state.cashEligible && firstWatchDay();
 
 function dateLabel() {
   return state.day < 17 ? "1 月 " + (15 + state.day) + " 日" : "2 月 " + (state.day - 16) + " 日";
 }
 
-function persist(data = state) {
+function persist() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    for (const key of ["prize", "finale"]) {
-      const receipt = saved?.[key];
-      if (receipt?.opened && receipt.token && receipt.token === data[key]?.token) {
-        Object.assign(data[key], receipt);
+    if (saved?.dailyDraws) {
+      for (const [day, record] of Object.entries(saved.dailyDraws)) {
+        if (record.opened && !state.dailyDraws[day]) state.dailyDraws[day] = record;
       }
     }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {}
 }
 
 function renderOverview() {
   const [stage, label] = currentStage();
-  byId("hero-watch-seconds").textContent = watchSeconds;
+  const creative = campaign.headline[audience] ?? campaign.headline.regular;
   for (const row of document.querySelectorAll(".stage-row")) row.classList.toggle("current", row.dataset.stage === stage);
   byId("hero-stage").textContent = label + " · 1.15–2.14";
-  let entrance = "看视频赚乐乎米";
-  if (pendingDrawContext() === "daily" && !state.hiddenActivity) entrance = "查看今日开奖";
-  else if (!isActive()) entrance = "查看活动进度";
-  else if (totalDays() > 0 && !state.prize && canFinishTask()) entrance = "累计观看 " + totalDays() + " / 3 天";
-  byId("hero-cta").textContent = entrance;
+  byId("hero-cta").textContent = isActive() ? creative.home : "查看活动进度";
   byId("side-entry").hidden = rewardHidden() || !isActive();
+  byId("side-entry").dataset.icon = creative.icon;
   byId("hide-entry").hidden = byId("side-entry").hidden || !canHideActivity();
-  byId("edge-label").textContent = hasPendingDraw() ? "待抽奖" : "新春视频";
+  byId("edge-label").textContent = claimStatus() || creative.home;
   byId("metric-date").textContent = dateLabel() + " · " + label;
   byId("metric-coins").textContent = todayCoins() + " / " + DAILY_COIN_CAP;
-  byId("metric-draw-coins").textContent = lotteryCoins() + " 乐乎米";
+  byId("metric-draw-coins").textContent = taskCoins() + " 乐乎米";
   byId("metric-days").textContent = totalDays() + " 天";
-  byId("metric-prize").textContent = drawRecord("daily") ? (state.acknowledged[state.day] ? "已确认结果" : "已开奖 · 待查看") : "待刷满 " + DAILY_LIMIT + " 条";
-  byId("metric-finale").textContent = finaleStatus();
+  byId("metric-prize").textContent = claimStatus() || (dailyReceipt()?.opened ? "已领取" : !isActive() ? "已结束" : "待达标 " + DAILY_LIMIT + " 条");
+  byId("metric-finale").textContent = cashAwards().length ? "待提现" : "按活动资格判定";
   byId("day-next").disabled = !isActive();
   byId("speed").textContent = "计时 " + speed + "×";
   byId("speed").setAttribute("aria-pressed", String(speed !== 1));
-  byId("motion-preview").textContent = "播放 " + watchSeconds + " 秒动效";
-  byId("budget-detail").textContent = "观看日上限 " + DAILY_COIN_CAP + " 乐乎米。每条前台看满 " + watchSeconds +
-    " 秒才自动结算，活动期内同一视频只计一次。各条积分档位 " + REWARDS.join(" / ") + "，抽奖积分单独记账。";
+  byId("budget-detail").textContent = "观看日上限 " + DAILY_COIN_CAP + " 乐乎米 · 每条达标 " + watchSeconds +
+    " 秒 · 活动期同一视频仅奖励一次。档位 " + REWARDS.join(" / ") + "。";
   renderInboxBadge();
 }
 
@@ -627,7 +594,6 @@ function showBubble(kind, title, text, duration = 5000) {
   };
   byId("bubble-title").textContent = limit(title, campaign.display.titleLimit, 34);
   byId("bubble-text").textContent = limit(text, campaign.display.subtitleLimit, 38);
-  byId("draw-entry").hidden = !hasPendingDraw() || !["progress", "limit", "repeat"].includes(kind);
   bubble.dataset.kind = kind;
   if (bubble.hidden) {
     bubble.hidden = false;
@@ -652,32 +618,9 @@ function clearBubble() {
   bubble.hidden = true;
 }
 
-function clearNotice() {
-  clearTimeout(noticeTimer);
-  const card = byId("notice-card");
-  if (card.contains(document.activeElement)) rewardControl().focus({preventScroll:true});
-  card.hidden = true;
-}
-
-function showPrivilegeNotice(title, description, action, mark) {
-  clearBubble();
-  clearNotice();
-  const card = byId("notice-card");
-  closeDrawPage(false);
-  byId("video").append(card);
-  byId("notice-mark").textContent = mark;
-  byId("notice-title").textContent = title;
-  byId("notice-text").textContent = description;
-  byId("notice-link").textContent = action;
-  byId("notice-link").hidden = !action;
-  card.hidden = false;
-  noticeTimer = setTimeout(() => {
-    if (!card.contains(document.activeElement)) clearNotice();
-  }, 6000);
-}
-
 function eligibility() {
   if (!isActive() || !audienceEligible()) return "ended";
+  if (pendingSettlement?.index === index) return "settling";
   if (creditedClips.has(index)) return watchedSeconds >= watchSeconds && !loop ? "claimed" : "repeat";
   if (dailyComplete()) return "limit";
   if (loop) return "repeat";
@@ -691,6 +634,9 @@ function renderTimer() {
   ball.style.setProperty("--ring", progress + "%");
   ball.dataset.status = status;
   byId("ball-value").textContent = watchBalance().toLocaleString("en-US");
+  const estimate = status === "eligible" ? amountForNext() : pendingSettlement?.index === index ? pendingSettlement.amount : 0;
+  byId("ball-estimate").hidden = estimate <= 0;
+  byId("ball-estimate").textContent = estimate > 0 ? "+" + estimate : "";
   const count = today().length;
   const milestone = stepEnhanced(clipStep());
   byId("ball-seconds").hidden = milestone;
@@ -703,16 +649,20 @@ function renderTimer() {
   const countText = "今日 " + count + "/" + DAILY_LIMIT + " 条";
   byId("ball-count").textContent = count + "/" + DAILY_LIMIT + " 条";
   const zone = byId("reward-zone");
-  const pending = hasPendingDraw();
-  zone.toggleAttribute("data-withdrawn", rewardHidden());
+  const badge = claimStatus();
+  zone.toggleAttribute("data-withdrawn", rewardHidden() || !isActive());
   byId("hide-ball").hidden = !canHideActivity() || dailyComplete() || rewardHidden() ||
     (ballVariant === "A" && bubbleKind !== "progress");
   ball.parentElement.toggleAttribute("data-enhanced", !rewardHidden() && status === "eligible" && milestone);
-  byId("ball-note").hidden = !pending;
-  ball.setAttribute("aria-label", countText + "，每条看满 " + watchSeconds + " 秒" + (pending ? "，有待抽奖机会" : "，查看观看奖励进度"));
+  byId("ball-note").hidden = !badge;
+  byId("ball-note").textContent = badge;
+  ball.setAttribute("aria-busy", String(badge === "领奖中"));
+  ball.setAttribute("aria-label", countText + "，每条看满 " + watchSeconds + " 秒，" +
+    (badge || "查看观看奖励进度") + (estimate ? "，本条预计 " + estimate + " 乐乎米" : ""));
   if (bubbleKind === "progress" && !dailyComplete() && isActive()) {
-    const current = creditedClips.has(index) ? "本条已达标" : "本条 " + Math.floor(watchedSeconds) + "/" + watchSeconds + " 秒";
-    byId("bubble-title").textContent = current + " · " + countText;
+    const [title, subtitle] = progressCopy();
+    byId("bubble-title").textContent = title;
+    byId("bubble-text").textContent = subtitle;
   }
   byId("play-line").style.width = position / CLIP_DURATION * 100 + "%";
   if (!reducedMotion.matches) {
@@ -751,38 +701,25 @@ function paintClip() {
 }
 
 function stepEnhanced(step) {
-  return step === DAILY_LIMIT || (Array.isArray(campaign.rules.enhancedSteps) && campaign.rules.enhancedSteps.includes(step));
+  return step === DAILY_LIMIT || (state.scenario === "seven" && step === 8) || (Array.isArray(campaign.rules.enhancedSteps) && campaign.rules.enhancedSteps.includes(step));
 }
 
 function clipStep() {
   return creditedClips.get(index) ?? today().length + 1;
 }
 
-function stepMessage(step, amount, settled) {
-  const defaults = stepCopy[step === DAILY_LIMIT ? stepCopy.length - 1 : Math.min(step - 1, stepCopy.length - 2)];
-  const row = campaign.steps[step] ?? {};
-  const values = {seconds:watchSeconds, step, amount, goal:DAILY_LIMIT, left:DAILY_LIMIT - today().length,
-    after:DAILY_LIMIT - step, cash:firstWatchDay() ? (settled && step === DAILY_LIMIT ? "现金兑换券已发放" : "首日刷满可全额提现") : ""};
-  const fill = text => String(text || "").replace(/\{([a-z]+)\}/gi, (_, key) => values[key] ?? "");
-  const title = fill(settled ? row.settledTitle ?? defaults[1] : row.title ?? defaults[0]);
-  const note = fill(settled ? row.settledSubtitle ?? defaults[3] : row.subtitle ?? defaults[2]);
-  return [title, ["今日已领 " + todayCoins() + "/" + DAILY_COIN_CAP, note].filter(Boolean).join(" · ")];
-}
-
 function showCurrentStep(firstVisit = false) {
   if (rewardHidden() || eligibility() !== "eligible") return;
-  const step = today().length + 1;
-  if (!stepEnhanced(step)) return;
-  const [title, detail] = stepMessage(step, amountForNext(), false);
   const creative = campaign.headline[audience];
-  const cash = firstWatchDay() && audience === "risk";
-  const customSubtitle = firstVisit && (cash || incoming.headline?.[audience]?.subtitle) ? creative.subtitle : "";
-  const details = [detail];
-  if (customSubtitle) details.splice(0, 1, String(customSubtitle).replaceAll("{seconds}", String(watchSeconds))
-    .replaceAll("{amount}", String(amountForNext())).replaceAll("{points}", String(todayCoins()))
-    .replaceAll("{cap}", String(DAILY_COIN_CAP)));
-  const customTitle = firstVisit && (cash || incoming.headline?.[audience]?.title) ? creative.title : title;
-  showBubble("nudge", String(customTitle), details.join(" · "));
+  if (firstVisit) {
+    const subtitle = audience === "risk" && cashOfferEligible() ?
+      creative.subtitle + " · 以规则为准" : audience === "risk" ? creative.ordinary : creative.subtitle;
+    showBubble("nudge", creative.title, subtitle, campaign.display.firstDuration);
+  } else if (stepEnhanced(clipStep())) {
+    const left = DAILY_LIMIT - today().length;
+    showBubble("nudge", "再看满 " + left + " 条，即可领奖",
+      "本条满 " + watchSeconds + " 秒预计 +" + amountForNext() + " 乐乎米");
+  }
 }
 
 function selectClip(nextIndex, reportSkip = true) {
@@ -796,20 +733,19 @@ function selectClip(nextIndex, reportSkip = true) {
   applyCreative();
   paintClip();
   setPlaying(true);
-  if (byId("notice-card").hidden && eligibility() === "repeat") {
+  if (eligibility() === "repeat") {
     showRepeat();
-  } else if (skipped && !rewardHidden() && eligibility() === "eligible" && stepEnhanced(clipStep())) {
-    showBubble("skip", "上一条未达标，未计积分", "本条从 0 秒开始。可停留达标或继续下刷", 2600);
+  } else if (skipped && campaign.display.skipNotice && !rewardHidden() && eligibility() === "eligible" &&
+      stepEnhanced(clipStep()) && performance.now() - skipNoticeAt > campaign.display.skipCooldown) {
+    skipNoticeAt = performance.now();
+    showBubble("skip", "上一条未看满，本条重新计时", "已到账乐乎米保留", 2600);
   } else if (page === "video") {
     showCurrentStep();
   }
 }
 
 function applyCreative() {
-  const step = clipStep();
-  const requested = campaign.steps[step]?.icon ?? campaign.headline[audience].icon;
-  const selected = requested === "cash" && !firstWatchDay() ? "packet" : requested;
-  byId("ball").parentElement.dataset.icon = ["gift", "packet", "cash"].includes(selected) ? selected : "gift";
+  byId("ball").parentElement.dataset.icon = campaign.headline[audience]?.icon === "packet" ? "packet" : "gift";
 }
 
 function enterVideo(nextIndex) {
@@ -827,7 +763,7 @@ function enterVideo(nextIndex) {
   void byId("video").offsetWidth;
   byId("video").classList.add("reward-in");
   selectClip(nextIndex, false);
-  if (drawRecord("daily") && !rewardHidden()) showDraw("daily");
+  if (hasUnseenReceipt() && !rewardHidden()) showTaskResult();
   else if (firstVisit) showCurrentStep(true);
 }
 
@@ -837,7 +773,6 @@ function returnHome() {
   clearPreview();
   setPlaying(false);
   clearBubble();
-  clearNotice();
   page = "home";
   byId("video").hidden = true;
   byId("account").hidden = true;
@@ -964,44 +899,34 @@ function acknowledgeTaskReceipt() {
 }
 
 function grantVideoReward() {
-  if (eligibility() !== "eligible") return;
-  const amount = amountForNext();
-  state.watched[state.day] = [...today(), index];
-  creditedClips.set(index, today().length);
-  state.earned[state.day] = todayCoins() + amount;
-  const tail = dailyComplete();
-  const newPrize = !state.prize && totalDays() >= GOAL_DAYS;
-  const newFinale = !state.finale && inFinale() && qualifiedForFinale();
-  const newPrivilege = state.scenario === "privilege" && inFinale() && !state.privilegeGranted;
-  if (newPrize) state.prize = newDrawRecord();
-  if (newFinale) state.finale = newDrawRecord();
-  if (newPrivilege) state.privilegeGranted = true;
-  if (tail && !drawRecord("daily")) {
-    const configured = byId("pool").value;
-    const id = firstWatchDay() ? "coupon" : DRAW_POOL.includes(configured) ? configured :
-      DRAW_POOL[Math.floor(Math.random() * DRAW_POOL.length)];
-    state.dailyDraws[state.day] = {id, opened:true, coins:id === "rice" ? DEMO_DRAW_COINS : 0,
-      cash:id === "coupon", points:todayCoins()};
-  }
-  recordRewardMessage();
-  persist();
-  renderOverview();
-  clearPreview();
-  if (!rewardHidden() && stepEnhanced(today().length)) {
-    showSettlement(amount, today().length === 1);
-    const [title, detail] = stepMessage(today().length, amount, true);
-    showBubble("settlement", title, detail, 3000);
-  }
-  if (tail) {
-    const receipt = drawRecord("daily");
-    const reveal = () => {
-      if (page === "video" && receipt === drawRecord("daily") && !rewardHidden() && byId("draw-page").hidden) showDraw("daily", true);
-    };
-    setTimeout(reveal, reducedMotion.matches ? 0 : SETTLEMENT_MS);
-  } else if (newPrivilege && !rewardHidden()) {
-    showPrivilegeNotice(campaign.privilege.title, campaign.privilege.subtitle,
-      waiting("finale") ? "查看收尾抽奖" : "", campaign.privilege.icon);
-  }
+  if (eligibility() !== "eligible" || pendingSettlement) return;
+  const request = {index, day:state.day, amount:amountForNext(), owner:state};
+  const commit = () => {
+    if (pendingSettlement === request) pendingSettlement = null;
+    if (state !== request.owner || state.day !== request.day || creditedClips.has(request.index)) return;
+    state.watched[request.day] = [...today(), request.index];
+    creditedClips.set(request.index, today().length);
+    state.earned[request.day] = todayCoins() + request.amount;
+    persist();
+    renderOverview();
+    if (page === "video" && index === request.index && !rewardHidden()) {
+      clearPreview();
+      if (stepEnhanced(today().length)) {
+        showSettlement(request.amount, today().length === 1);
+        showBubble("settlement", "本条奖励已到账", dailyComplete() ?
+          "今日已达标 " + DAILY_LIMIT + " 条 · 点球领奖" : "+" + request.amount + " 乐乎米 · 今日 " + today().length + "/" + DAILY_LIMIT + " 条", 3000);
+      }
+    }
+    renderTimer();
+  };
+  if (byId("demo-response").value === "settlement") {
+    pendingSettlement = request;
+    if (!rewardHidden()) showBubble("confirming", "奖励确认中", "确认后更新今日进度", 1600);
+    setTimeout(() => {
+      commit();
+      if (page === "video" && index !== request.index && !rewardHidden()) showCurrentStep();
+    }, 1250);
+  } else commit();
 }
 
 function frame(now) {
@@ -1017,7 +942,7 @@ function frame(now) {
     }
     if (position >= CLIP_DURATION) {
       position %= CLIP_DURATION;
-      if (!loop && isActive() && !dailyComplete() && byId("notice-card").hidden) showRepeat();
+      if (!loop && isActive() && !dailyComplete() && eligibility() !== "settling") showRepeat();
       loop = true;
     }
     renderTimer();
@@ -1025,197 +950,95 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-function finaleStatus() {
-  if (state.finale?.opened) return "已开奖";
-  if (!isActive()) return "已结束";
-  if (waiting("finale")) return "可抽 1 次";
-  if (!inFinale()) return "收尾期开放";
-  if (qualifiedForFinale()) return "待完成观看";
-  return "待打卡满 3 天";
+function progressCopy() {
+  const done = today().length;
+  const current = creditedClips.has(index) ? "本条已达标" : "本条 " + Math.floor(watchedSeconds) + "/" + watchSeconds + " 秒";
+  const context = {current,done,goal:DAILY_LIMIT,seconds:watchSeconds,remaining:DAILY_LIMIT - done};
+  return [campaign.progress.title,campaign.progress.subtitle].map(template =>
+    String(template).replace(/\{([a-z]+)\}/gi, (_, key) => context[key] ?? ""));
 }
 
 function showBallProgress() {
-  clearNotice();
-  if (bubbleKind === "progress" || bubbleKind === "limit") return clearBubble();
-  if (dailyComplete()) {
-    return showBubble("limit", "今日观看奖励已领完", "已计 " + today().length + "/" + DAILY_LIMIT + " 条 · 已获 " + todayCoins() + " 乐乎米");
+  if (bubbleKind === "progress") {
+    clearBubble();
+    return;
   }
-  const progress = "本条 " + Math.floor(watchedSeconds) + "/" + watchSeconds + " 秒 · 今日 " + today().length + "/" + DAILY_LIMIT + " 条";
-  showBubble("progress", isActive() ? progress : "活动已结束",
-    "每条满 " + watchSeconds + " 秒 · 已获 " + todayCoins() + "/" + DAILY_COIN_CAP + " 乐乎米");
+  showBubble("progress", ...progressCopy(), campaign.display.progressDuration);
 }
 
-let drawContext = "month";
-let openingDraw = null;
-let drawRevealTimer = 0;
 const rewardControl = () => rewardHidden() ? byId("back") : byId("ball");
 
-function drawStage(record) {
-  const id = record?.id;
-  const won = id && id !== "no-prize";
-  const art = won ? '<div class="draw-award" data-kind="' + id + '">' +
-    (id === "bike" ? "折扣券" : id === "coupon" ? "¥" : prizes[id].icon) +
-    '<small>×' + (id === "rice" ? record.coins : 1) + '</small></div>' : '';
-  return '<div class="draw-stage' + (id ? '' : ' draw-opening') + '"' + (won ? ' data-win' : '') +
-    ' aria-hidden="true"><span class="draw-rays"></span>' + art +
-    '<span class="draw-lid"></span><span class="draw-box"></span></div>';
-}
-
-function renderDrawPage(fresh = false) {
+function showTaskResult(animate = false) {
+  const receipt = dailyReceipt();
+  if (!receipt?.opened) return;
   const panel = byId("draw-page");
-  const body = byId("draw-body");
-  const button = byId("draw-main");
-  const title = byId("draw-title");
-  const kicker = byId("draw-kicker");
-  const finale = drawContext === "finale";
-  const daily = drawContext === "daily";
-  const record = drawRecord(drawContext);
-  const ready = waiting(drawContext);
-  const busy = Boolean(openingDraw);
-  panel.dataset.stage = busy ? "opening" : record?.opened ? "result" : "pool";
-  panel.toggleAttribute("data-daily", daily);
-  panel.toggleAttribute("data-fresh", fresh);
-  button.disabled = busy;
-  kicker.textContent = daily ? "今日已领 " + record.points + "/" + DAILY_COIN_CAP + " 乐乎米" : finale ? "收尾抽奖" : "新春好礼";
-  if (busy) {
-    title.textContent = "正在打开礼盒";
-    body.innerHTML = drawStage();
-    button.textContent = "开奖中";
-  } else if (record?.opened) {
-    const prize = prizes[record.id];
-    const noPrize = record.id === "no-prize";
-    title.innerHTML = noPrize ? "本场抽奖已结束" : '新春开盒<span>好礼已到账</span>';
-    if (!daily) kicker.textContent += " · 已用 1 次";
-    const prizeName = record.id === "rice" ? prize.name + " ×" + record.coins : prize.name;
-    let receipt = "已存入活动奖励";
-    if (record.id === "rice") receipt = record.cash ? "余额已增加 · 已开通现金兑换权益" : "已存入乐乎米余额";
-    if (record.id === "coupon") receipt = "已存入我的乐乎米";
-    if (noPrize) receipt = "本场抽奖机会已使用";
-    body.innerHTML = drawStage(record) + '<strong class="draw-result-title">' + prizeName +
-      '</strong><span class="draw-receipt">' + receipt + '</span>';
-    if (daily) {
-      title.textContent = campaign.receipt.title;
-      if (record.id === "coupon") receipt = "符合规则的可兑乐乎米可全额提现";
-      body.querySelector(".draw-receipt").textContent = receipt;
-      const detail = document.createElement("p");
-      detail.className = "draw-copy";
-      detail.textContent = campaign.receipt.usage + "\n" + campaign.receipt.tomorrow;
-      body.append(detail);
-    }
-    button.textContent = daily ? "我知道了" : "继续观看";
-  } else {
-    title.textContent = "新春好礼等你开";
-    kicker.textContent += ready ? " · 可抽 1 次" : isActive() ? " · 待解锁" : " · 已结束";
-    const pool = DRAW_POOL.map(id => '<span>' + prizes[id].name + '</span>').join("");
-    const detail = finale ? "2 月 11–14 日，累计打卡 3 天且在收尾期看满 1 条可抽。" :
-      "累计打卡 3 天，解锁 1 次。";
-    body.innerHTML = drawStage() + '<div class="draw-pool">' + pool + '</div><p class="draw-copy">' + detail + '</p>';
-    button.textContent = ready ? "开红包抽奖" : "继续观看";
-  }
-}
-
-function showDraw(context, animate = false) {
-  if (!context || openingDraw) return;
-  drawContext = context;
+  const cash = receipt.id === "coupon";
   clearBubble();
-  clearNotice();
-  byId("draw-page").hidden = false;
-  if (context === "daily" && animate && !reducedMotion.matches) {
-    openingDraw = drawRecord(context);
-    renderDrawPage();
-    drawRevealTimer = setTimeout(() => {
-      openingDraw = null;
-      renderDrawPage(true);
-    }, 620);
-  } else if (waiting(context)) completeDraw();
-  else renderDrawPage();
+  panel.dataset.stage = "result";
+  panel.dataset.plan = receipt.plan || audience;
+  panel.dataset.kind = cash ? "cash" : "rice";
+  panel.toggleAttribute("data-daily", true);
+  panel.toggleAttribute("data-fresh", animate);
+  const title = byId("draw-title");
+  if (cash) title.replaceChildren("天降福利，", document.createElement("br"), "现金兑换权益已到账");
+  else title.textContent = "新春乐乎米已到账";
+  byId("draw-kicker").textContent = "今日已达标 " + DAILY_LIMIT + "/" + DAILY_LIMIT + " 条";
+  const body = byId("draw-body");
+  body.innerHTML = '<div class="draw-stage" data-win aria-hidden="true"><span class="draw-rays"></span>' +
+    '<div class="draw-award" data-kind="' + (cash ? "coupon" : "rice") + '">' + (cash ? "¥" : "乐") +
+    '</div><span class="draw-lid"></span><span class="draw-box"></span></div>' +
+    '<strong class="draw-result-title"></strong><span class="draw-receipt"></span>';
+  body.querySelector(".draw-result-title").textContent = cash ? "待提现" : "+" + receipt.coins + " 乐乎米";
+  body.querySelector(".draw-receipt").textContent = cash ? "退出视频流后可查看现金兑换" : "存进小金库";
+  panel.hidden = false;
   byId("draw-title").focus({preventScroll:true});
 }
 
 function closeDrawPage(restoreFocus = true) {
-  clearTimeout(drawRevealTimer);
-  openingDraw = null;
   const panel = byId("draw-page");
   if (panel.hidden) return;
   panel.hidden = true;
   if (restoreFocus) rewardControl().focus({preventScroll:true});
 }
 
-function settleDraw(context, record, configured) {
-  if (drawRecord(context) !== record || !waiting(context)) return false;
-  const key = context === "finale" ? "finale" : "prize";
-  const stored = readState();
-  const sameRecord = record.token && stored[key]?.token === record.token;
-  if (sameRecord && stored[key].opened) {
-    Object.assign(record, stored[key]);
-    return true;
-  }
-  const cashSample = context === "finale" && configured === "coupon";
-  record.id = cashSample ? "rice" : DRAW_POOL.includes(configured) ? configured :
-    DRAW_POOL[Math.floor(Math.random() * DRAW_POOL.length)];
-  if (record.id === "rice") {
-    record.coins = DEMO_DRAW_COINS;
-    record.cash = context === "finale" && (cashSample || state.scenario === "finale");
-  }
-  record.opened = true;
-  if (sameRecord) {
-    stored[key] = record;
-    persist(stored);
-  } else persist();
-  return true;
-}
-
-async function completeDraw() {
-  const context = drawContext;
-  if (openingDraw || !waiting(context)) return;
-  const record = drawRecord(context);
-  const configured = byId("pool").value;
-  openingDraw = record;
-  renderDrawPage();
-  const settle = () => settleDraw(context, record, configured);
-  const settled = navigator.locks && record.token
-    ? await navigator.locks.request(STORAGE_KEY + ":draw:" + record.token, settle).catch(settle)
-    : settle();
+function claimDailyReward() {
+  if (hasUnseenReceipt()) return showTaskResult();
+  if (!waiting() || pendingClaim) return;
+  const request = {day:state.day,owner:state,plan:audience,cash:state.cashEligible};
+  pendingClaim = request;
+  showBubble("claiming", "领奖中", "正在确认日任务奖励", 0);
   renderOverview();
   renderTimer();
-  if (openingDraw !== record) {
-    if (!openingDraw && drawRecord(context) === record && drawContext === context && !byId("draw-page").hidden) renderDrawPage();
-    return;
-  }
-  drawRevealTimer = setTimeout(() => {
-    openingDraw = null;
-    renderDrawPage(settled);
-  }, settled && !reducedMotion.matches ? 620 : 0);
+  const fail = byId("demo-response").value === "claim" && !claimFailureUsed;
+  setTimeout(() => {
+    if (pendingClaim === request) pendingClaim = null;
+    if (state !== request.owner) return;
+    if (fail) {
+      claimFailureUsed = true;
+      if (page === "video" && state.day === request.day) showBubble("claim-error", "领取失败，请重试", "再次点球领取");
+    } else {
+      const saved = readState().dailyDraws[request.day];
+      state.dailyDraws[request.day] = saved?.opened ? saved : {opened:true,id:request.cash ? "coupon" : "rice",
+        coins:request.cash ? 0 : DEMO_DRAW_COINS,plan:request.plan};
+      persist();
+      if (page === "video" && state.day === request.day && !rewardHidden()) showTaskResult(true);
+      else if (page !== "video") renderCashNotice();
+    }
+    renderOverview();
+    renderTimer();
+  }, 520);
 }
 
 function cashAwards() {
-  const awards = [];
-  if (Object.values(state.dailyDraws).some(record => record.id === "coupon")) {
-    awards.push({id:"first-cash-coupon", ...prizes.coupon, detail:"符合规则的可兑乐乎米可全额提现。使用范围和有效期以活动规则为准。"});
-  }
-  if (state.finale?.opened && state.finale.id === "coupon") awards.push({id:"coupon", ...prizes.coupon});
-  if (state.finale?.opened && state.finale.cash) awards.push({id:"coupon", ...CASH_RIGHT});
-  if (state.privilegeGranted) awards.push({id:"privilege", ...PRIVILEGE});
-  return awards;
-}
-
-function recordRewardMessage() {
-  const amount = todayCoins();
-  if (!amount) return;
-  const id = (dailyComplete() ? "complete-" : "watch-") + state.day;
-  if (dailyComplete()) delete state.messages["watch-" + state.day];
-  state.messages[id] = {
-    id, view:"wallet", icon:audience === "risk" ? "🧧" : "🎁", title:campaign.message.title,
-    text:campaign.message.text.replaceAll("{points}", String(amount)).replaceAll("{date}", dateLabel())
-  };
+  return Object.entries(state.dailyDraws).filter(([,record]) => record?.opened && record.id === "coupon")
+    .map(([day]) => ({id:"daily-" + day,...prizes.coupon}));
 }
 
 function activityMessages() {
-  const cash = cashAwards().map(award => ({
-    id:"cash-" + award.id, view:"cash", icon:"🧧", title:award.name + "已到账",
+  return cashAwards().map(award => ({
+    id:"cash-" + award.id, view:"cash", icon:"🧧", title:"现金兑换权益已到账",
     text:"我的 → 乐乎米 → 现金兑换"
   }));
-  return [...cash, ...Object.values(state.messages).reverse()];
 }
 
 function renderInboxBadge() {
@@ -1228,8 +1051,7 @@ function renderCashNotice() {
   const where = page === "home" ? "home" : page === "account" ? accountView : "";
   const banner = byId("home-cash");
   const message = campaign.channels.banner && Array.isArray(campaign.channels.whitelist) && campaign.channels.whitelist.includes(where)
-    ? activityMessages().find(item => !state.bannerRead.includes(item.id) &&
-      (item.view !== "cash" || !state.cashNotified.includes(item.id.slice(5)))) : null;
+    ? activityMessages().find(item => !state.bannerRead.includes(item.id)) : null;
   banner.hidden = !message;
   if (!message) return;
   byId(where === "home" ? "home" : "account").append(banner);
@@ -1237,7 +1059,7 @@ function renderCashNotice() {
   byId("banner-icon").textContent = message.icon;
   byId("cash-title").textContent = message.title;
   byId("cash-text").textContent = message.text;
-  byId("cash-open").textContent = message.view === "cash" ? "查看现金兑换" : "查看奖励";
+  byId("cash-open").textContent = "查看现金兑换";
 }
 
 function acknowledgeCashNotice() {
@@ -1295,15 +1117,14 @@ function openAccount(view) {
     renderInbox(body);
   } else if (view === "wallet") {
     title.textContent = "乐乎米";
-    const records = [state.prize, state.finale, ...Object.values(state.dailyDraws)].filter(reward => reward?.opened && reward.id !== "coupon");
+    const records = Object.values(state.dailyDraws).filter(reward => reward?.opened && reward.id === "rice");
     const history = records.length ? '<h3 class="account-title">活动奖励</h3>' + records.map(reward =>
       '<div class="wallet-item"><strong>' + prizes[reward.id].name +
       (reward.id === "rice" ? ' ×' + reward.coins : '') + '</strong></div>').join("") : "";
     body.innerHTML = '<div class="account-balance"><span>乐乎米（积分）余额</span><strong>' + total + ' 乐乎米</strong>' +
       '<p class="account-description">活动发放乐乎米积分。乐乎币是充值货币。</p></div>' +
       (cashAwards().length ? '<button class="account-entry" data-account="cash">现金兑换</button>' : '') +
-      (hasPendingDraw() ? '<button class="account-entry" data-wallet-draw>' +
-        (pendingDrawContext() === "daily" ? "查看今日开奖" : "查看待抽奖") + '</button>' : '') +
+      (hasUnseenReceipt() ? '<button class="account-entry" data-wallet-draw>查看今日领取结果</button>' : '') +
       (state.hiddenActivity && audienceEligible() && isActive() ? '<button class="account-entry" data-restore-activity>恢复活动提醒</button>' : '') + history;
   } else {
     title.textContent = "现金兑换";
@@ -1329,7 +1150,6 @@ function changeDate() {
   persist();
   renderOverview();
   clearBubble();
-  clearNotice();
   clearSettlement();
   if (page === "video") selectClip(dayStart(), false);
   else renderCashNotice();
@@ -1337,44 +1157,32 @@ function changeDate() {
 
 function loadScenario(key) {
   closeDrawPage(false);
-  const nextState = emptyState();
-  nextState.scenario = key;
-  const sixthIndex = Math.min(5, DAILY_LIMIT - 1);
-  if (key === "sixth" || key === "second" || key === "third" || key === "tail") {
-    nextState.seen = true;
-    nextState.firstDay = 0;
-    nextState.watched[0] = key === "sixth" ? Array.from({length:sixthIndex}, (_, i) => i) : [0];
-  }
+  const nextState = {...emptyState(),scenario:key,plan:audience,cashEligible:state.cashEligible};
+  const seed = key === "sixth" ? 5 : key === "seven" ? 7 : key === "tail" ? DAILY_LIMIT - 1 : 0;
   if (key === "second") nextState.day = 1;
-  if (key === "tail") {
-    nextState.watched[0] = Array.from({length:DAILY_LIMIT - 1}, (_, i) => i);
-  }
-  if (key === "third") {
-    nextState.day = CAMPAIGN_PHASES[0].until;
-    nextState.watched[1] = [1];
-  }
   if (key === "peak") nextState.day = CAMPAIGN_PHASES[0].until;
   if (key === "late") nextState.day = CAMPAIGN_DAYS - 2;
-  if (key === "finale" || key === "privilege") {
-    nextState.day = CAMPAIGN_PHASES[1].until;
+  if (key === "expiry") nextState.day = CAMPAIGN_DAYS;
+  if (seed || key === "second") {
     nextState.seen = true;
     nextState.firstDay = 0;
-    nextState.watched = {0:[0], 1:[1], 2:[2]};
-    nextState.prize = {id:"frame", opened:true};
+    const count = seed || 1;
+    nextState.watched[0] = Array.from({length:count}, (_, id) => id);
+    nextState.earned[0] = Math.min(DAILY_COIN_CAP, REWARDS.slice(0,count).reduce((sum,n) => sum + n,0));
   }
-  nextState.earned = Object.fromEntries(Object.entries(nextState.watched).map(([day, entries]) =>
-    [day, Math.min(DAILY_COIN_CAP, REWARDS.slice(0, entries.length).reduce((sum, amount) => sum + amount, 0))]));
-  nextState.watched = Object.fromEntries(Object.entries(nextState.watched).map(([day, ids]) =>
-    [day, ids.map(id => Number(day) * PLAYLIST_SIZE + id)]));
   state = nextState;
+  pendingSettlement = null;
+  pendingClaim = null;
+  claimFailureUsed = false;
+  skipNoticeAt = -Infinity;
+  try { localStorage.removeItem(STORAGE_KEY); } catch {}
   creditedClips = earnedClipSteps(state.watched);
   clearBubble();
-  clearNotice();
   clearSettlement();
   persist();
   renderOverview();
-  if (key === "first" || key === "peak" || key === "late") returnHome();
-  else enterVideo(dayStart() + (key === "sixth" ? sixthIndex : key === "tail" ? DAILY_LIMIT - 1 : key === "third" ? 2 : inFinale() ? 3 : 1));
+  if (seed || key === "second") enterVideo(dayStart() + seed);
+  else returnHome();
 }
 
 function resetPlayback() {
@@ -1402,7 +1210,7 @@ document.addEventListener("pointerdown", unlockSound, {passive:true});
 document.addEventListener("keydown", unlockSound);
 byId("back").addEventListener("click", returnHome);
 byId("ball").addEventListener("click", () => {
-  if (pendingDrawContext() === "daily") showDraw("daily");
+  if (waiting() || hasUnseenReceipt()) claimDailyReward();
   else {
     showBallProgress();
     renderTimer();
@@ -1421,18 +1229,8 @@ function hideActivity() {
 }
 byId("hide-ball").addEventListener("click", hideActivity);
 byId("hide-entry").addEventListener("click", hideActivity);
-byId("draw-entry").addEventListener("click", () => showDraw(pendingDrawContext()));
-function dismissDraw() {
-  if (drawContext === "daily") acknowledgeTaskReceipt();
-  else closeDrawPage();
-}
-byId("draw-close").addEventListener("click", dismissDraw);
-byId("draw-main").addEventListener("click", () => {
-  if (waiting(drawContext)) completeDraw();
-  else dismissDraw();
-});
-byId("notice-close").addEventListener("click", clearNotice);
-byId("notice-link").addEventListener("click", () => showDraw("finale"));
+byId("draw-close").addEventListener("click", acknowledgeTaskReceipt);
+byId("draw-main").addEventListener("click", acknowledgeTaskReceipt);
 byId("cash-dismiss").addEventListener("click", acknowledgeCashNotice);
 byId("cash-open").addEventListener("click", () => openActivityMessage(activityMessages().find(item =>
   item.id === byId("home-cash").dataset.messageId)));
@@ -1448,10 +1246,9 @@ byId("account-body").addEventListener("click", event => {
     renderOverview();
     return returnHome();
   }
-  if (event.target.closest("[data-wallet-draw]") && hasPendingDraw()) {
-    const context = pendingDrawContext();
+  if (event.target.closest("[data-wallet-draw]") && hasUnseenReceipt()) {
     enterVideo(dayStart());
-    if (byId("draw-page").hidden) showDraw(context);
+    if (byId("draw-page").hidden) showTaskResult();
     return;
   }
   const view = event.target.closest("[data-account]")?.dataset.account;
@@ -1472,27 +1269,24 @@ for (const [id, key] of [["like","likes"],["bookmark","saved"]]) {
   });
 }
 
-byId("watch-target").value = watchSeconds;
 byId("audience").value = audience;
-byId("ball-variant").value = ballVariant;
+byId("cash-eligible").value = state.cashEligible ? "yes" : "no";
 byId("scenario").querySelector('option[value="tail"]').textContent = "首日 · 第 " + DAILY_LIMIT + " 条尾条";
-byId("watch-target").addEventListener("change", event => {
-  watchSeconds = Number(event.target.value) === 8 ? 8 : 10;
-  renderOverview();
-  if (page === "video") selectClip(index, false);
-});
 byId("audience").addEventListener("change", event => {
-  audience = event.target.value;
+  audience = state.plan = event.target.value;
+  persist();
   applyCreative();
+  clearBubble();
   if (page === "video") showCurrentStep(true);
   renderOverview();
   renderTimer();
 });
-byId("ball-variant").addEventListener("change", event => {
-  ballVariant = event.target.value;
-  renderOverview();
-  renderTimer();
+byId("cash-eligible").addEventListener("change", event => {
+  state.cashEligible = event.target.value === "yes";
+  persist();
+  if (page === "video") showCurrentStep(true);
 });
+byId("demo-response").addEventListener("change", () => { claimFailureUsed = false; });
 byId("scenario").value = state.scenario;
 byId("scenario").addEventListener("change", (event) => {
   loadScenario(event.target.value);
@@ -1526,7 +1320,7 @@ byId("reopen").addEventListener("click", () => location.reload());
 byId("reset").addEventListener("click", () => {
   speed = 1;
   byId("scenario").value = "first";
-  byId("pool").value = "random";
+  byId("demo-response").value = "normal";
   loadScenario("first");
   toggleMobileControls(false);
 });
@@ -1559,9 +1353,8 @@ document.addEventListener("visibilitychange", () => { lastFrame = performance.no
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     if (byId("controls").classList.contains("open")) toggleMobileControls(false);
-    else if (!byId("draw-page").hidden) dismissDraw();
+    else if (!byId("draw-page").hidden) acknowledgeTaskReceipt();
     else if (page === "account") backFromAccount();
-    else if (page === "video" && !byId("notice-card").hidden) clearNotice();
     else if (page === "video") returnHome();
     return;
   }
